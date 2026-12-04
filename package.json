@@ -1,0 +1,45 @@
+{
+  "name": "pixel-duel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An original 16-bit style one-on-one fighting game for the browser. Sprites drawn in code, sound synthesized with Web Audio, deterministic 60 Hz simulation core. Zero runtime deps.",
+  "keywords": [
+    "game",
+    "fighting-game",
+    "pixel-art",
+    "canvas",
+    "web-audio",
+    "typescript",
+    "vite",
+    "deterministic",
+    "fixed-timestep"
+  ],
+  "license": "MIT",
+  "author": "Roman Baranov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wonderful-guy/pixel-duel.git"
+  },
+  "homepage": "https://wonderful-guy.github.io/pixel-duel/",
+  "bugs": {
+    "url": "https://github.com/wonderful-guy/pixel-duel/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
