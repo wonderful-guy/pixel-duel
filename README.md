@@ -6,7 +6,7 @@ An original 16-bit style one-on-one fighting game that runs in the browser, for 
 
 **Play it:** https://wonderful-guy.github.io/pixel-duel/
 
-![Tallow throws an Ember Bolt while Pikko jumps in](docs/screenshot.png)
+![Screenshot](docs/screenshot.png)
 
 Everything on screen is drawn in code and every sound is synthesized. There are no image files, no audio files and no runtime dependencies. The fighters, moves, stages and music are my own.
 
@@ -19,7 +19,10 @@ Everything on screen is drawn in code and every sound is synthesized. There are 
 - Combos: normals cancel into specials, and each extra hit does less damage.
 - Best of three rounds with a 60 second timer.
 - Win the match by knockout and you get five seconds to enter a finisher. Each fighter has a plain one and a harder Overdrive finisher. It is cartoon violence: opponents get turned to stone, sealed in wax, floated off in a bubble.
-- Two stages, hit sparks, screen shake, hit-stop, a chiptune loop, pause, restart, mute. The picture scales to any window size.
+- Two stages, hit sparks, screen shake, hit-stop, a chiptune loop, pause, restart, mute.
+- A light page around the game: the screen sits in a frame and scales by whole pixels when there is room, with buttons for mode, pause and sound, a controls card whose keycaps light up as you press the keys, and a tabbed move list for every fighter.
+
+![Tallow throws an Ember Bolt while Pikko jumps in](docs/gameplay.png)
 
 ![Ilva's Still Life finisher](docs/finisher.png)
 
@@ -132,7 +135,7 @@ There is nothing to configure. No environment variables, no keys, no database. T
 
 ```
 keyboard ──> key bits ──┐
-                        ├──> step(world, p1, p2) ──> world ──> canvas 320x224 ──> scaled to the window
+                        ├──> step(world, p1, p2) ──> world ──> canvas 320x224 ──> scaled to its frame
 CPU ───────> key bits ──┘         60 times a second       └──> events ──> sparks, shake, Web Audio
 ```
 
@@ -144,6 +147,7 @@ CPU ───────> key bits ──┘         60 times a second       �
 - `src/render/` draws. `sprites.ts` builds each fighter from a small jointed rig: a pose is a set of joint angles, and a per-fighter routine paints the limbs, body and head onto an indexed pixel buffer, then adds an outline. `stage.ts` paints the two backgrounds once into canvases. `fightview.ts` draws the match, the HUD, particles and the finisher scenes. `font.ts` is a 5x7 pixel font written as rows of dots.
 - `src/audio/sound.ts` makes every effect from oscillators and filtered noise, and plays the music with a small step sequencer.
 - `src/main.ts` runs the fixed timestep loop and the menus.
+- `src/app/page.ts` and `src/style.css` are the page around the canvas: the mode, pause and sound buttons, the status line, the live keycaps and the move list. The page reads game state and calls the same functions the keyboard does. The Inter font is bundled, so nothing is fetched from another site.
 
 ## Tests
 
@@ -177,7 +181,7 @@ It is a static site. `npm run build` writes it to `dist/`, and `npm run preview`
 - Many keyboards can not report more than a few keys held at once (ghosting). The two players use opposite ends of the keyboard and player 2 can use the numpad for buttons, which helps, and opposite directions held together cancel out instead of sticking. A keyboard with n-key rollover is still the real fix.
 - No online play.
 - The CPU has one difficulty level.
-- The internal picture is 320x224. In small windows it is scaled by a fraction, so pixels are not perfectly even there.
+- The internal picture is 320x224. On small screens it is scaled by a fraction, so pixels are not perfectly even there.
 - Tested in Chrome. It uses only standard canvas and Web Audio calls, so current Firefox and Safari should behave the same, but I have not measured them.
 
 ## Author

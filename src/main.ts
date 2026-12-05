@@ -1,7 +1,10 @@
 // Entry point: canvas setup, the fixed 60 Hz loop and the screens around the
 // fight (title, controls, fighter select, pause, match end).
 
+import '@fontsource-variable/inter';
+import './style.css';
 import { Keyboard, type MenuKey } from './app/keyboard';
+import { initPage, type StatusTone } from './app/page';
 import { Sound } from './audio/sound';
 import { getSpriteCanvas } from './render/atlas';
 import { FightView } from './render/fightview';
@@ -46,14 +49,20 @@ keys.onBlur = () => {
   if (screen === 'fight' && world && world.phase !== 'matchEnd') paused = true;
 };
 
-/** Scales the canvas to the window. Whole multiples when there is room, so pixels stay square and even. */
+/** Scales the canvas to its frame. Whole multiples when there is room, so pixels stay square and even. */
 function fit(): void {
-  const raw = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H);
+  const frameBox = canvas.parentElement!;
+  const style = getComputedStyle(frameBox);
+  const roomW = frameBox.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  // Leave room for the top bar and the toolbar under the screen.
+  const roomH = Math.max(VIEW_H, window.innerHeight - 170);
+  const raw = Math.min(roomW / VIEW_W, roomH / VIEW_H);
   const scale = raw >= 2 ? Math.floor(raw) : raw;
   canvas.style.width = `${Math.floor(VIEW_W * scale)}px`;
   canvas.style.height = `${Math.floor(VIEW_H * scale)}px`;
 }
 window.addEventListener('resize', fit);
+if ('ResizeObserver' in window) new ResizeObserver(fit).observe(canvas.parentElement!);
 fit();
 
 function go(next: Screen): void {
@@ -164,6 +173,47 @@ function updateFightKeys(code: string): void {
     else if (menuIndex === 2) openSelect(vsCpu);
     else go('title');
   }
+}
+
+/** True while a match is running and the pause menu can be opened. */
+function canPause(): boolean {
+  return screen === 'fight' && world !== null && world.phase !== 'matchEnd';
+}
+
+const syncPage = initPage(canvas, {
+  chooseMode(cpuMode) {
+    if (canPause() && !paused) return;
+    keys.onFirstKey?.();
+    sound.play('select');
+    openSelect(cpuMode);
+  },
+  togglePause() {
+    if (!canPause()) return;
+    keys.onFirstKey?.();
+    paused = !paused;
+    if (paused) {
+      menuIndex = 0;
+      sound.play('back');
+    }
+  },
+  toggleMute() {
+    sound.toggleMute();
+  },
+});
+
+const PHASE_WORDS: Record<string, string> = {
+  ko: 'Round over', finish: 'Showtime', finisher: 'Finisher', matchEnd: 'Match over',
+};
+
+function pageStatus(): { status: string; tone: StatusTone } {
+  if (screen === 'title') return { status: 'Title screen', tone: 'menu' };
+  if (screen === 'controls') return { status: 'Controls', tone: 'menu' };
+  if (screen === 'select') return { status: vsCpu ? 'Fighter select, 1 player' : 'Fighter select, 2 players', tone: 'menu' };
+  if (!world) return { status: '', tone: 'idle' };
+  const names = `${FIGHTERS[world.fighters[0].char]!.name} vs ${FIGHTERS[world.fighters[1].char]!.name}`;
+  if (paused) return { status: `Paused, ${names}`, tone: 'paused' };
+  const word = PHASE_WORDS[world.phase] ?? `Round ${world.round}`;
+  return { status: `${word}, ${names}`, tone: world.phase === 'matchEnd' ? 'menu' : 'live' };
 }
 
 const EVENT_SOUNDS: Record<string, string> = {
@@ -389,6 +439,14 @@ function loop(now: number): void {
   }
   if (steps === 5) acc = 0;
   draw();
+  syncPage({
+    vsCpu,
+    muted: sound.muted,
+    paused,
+    canPause: canPause(),
+    canChooseMode: !canPause() || paused,
+    ...pageStatus(),
+  });
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

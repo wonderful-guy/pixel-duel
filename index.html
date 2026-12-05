@@ -5,21 +5,142 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Pixel Duel, an original 16-bit style fighting game for two players on one keyboard." />
     <meta name="author" content="Roman Baranov" />
+    <meta name="theme-color" content="#f6f7fb" />
     <title>Pixel Duel</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%2315111f'/%3E%3Crect x='1' y='1' width='3' height='6' fill='%23ffe76a'/%3E%3Crect x='4' y='2' width='3' height='4' fill='%23ff6a5e'/%3E%3C/svg%3E" />
-    <style>
-      html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; }
-      body { display: flex; align-items: center; justify-content: center; }
-      canvas {
-        display: block;
-        image-rendering: pixelated;
-        image-rendering: crisp-edges;
-        outline: none;
-      }
-    </style>
   </head>
   <body>
-    <canvas id="game" width="320" height="224" tabindex="0" aria-label="Pixel Duel game screen"></canvas>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./" aria-label="Pixel Duel home">
+          <svg class="logo" viewBox="0 0 28 28" aria-hidden="true" shape-rendering="crispEdges">
+            <rect width="28" height="28" rx="7" fill="var(--accent)" shape-rendering="auto" />
+            <rect x="6" y="7" width="6" height="14" fill="#fff" />
+            <rect x="12" y="11" width="4" height="4" fill="#fff" opacity=".55" />
+            <rect x="16" y="9" width="6" height="10" fill="#fff" opacity=".85" />
+          </svg>
+          <span class="brand-name">Pixel Duel</span>
+        </a>
+        <span class="brand-tag">16-bit style fighting game</span>
+        <a class="btn btn-ghost topbar-link" href="https://github.com/wonderful-guy/pixel-duel">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 2.5 10 7 15M13 5l4.5 5L13 15" /></svg>
+          Source
+        </a>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="col-stage">
+        <div class="card stage-card rise" style="--i: 0">
+          <div class="bezel" id="bezel">
+            <canvas id="game" width="320" height="224" tabindex="0" aria-label="Pixel Duel game screen"></canvas>
+          </div>
+          <div class="toolbar">
+            <div class="segmented" id="mode" role="group" aria-label="Game mode">
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" class="seg" data-mode="cpu" aria-pressed="true">1 Player</button>
+              <button type="button" class="seg" data-mode="versus" aria-pressed="false">2 Players</button>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Title screen</span></p>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="btn-pause" disabled>
+                <svg class="icon icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11" /></svg>
+                <svg class="icon icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z" /></svg>
+                <span id="pause-label">Pause</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-icon" id="btn-mute" aria-label="Sound" aria-pressed="true">
+                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z" />
+                  <path class="sound-on" d="M13.5 7.2c1.4 1.2 1.4 4.4 0 5.6M15.8 5c2.6 2.4 2.6 7.6 0 10" />
+                  <path class="sound-off" d="m13.5 7.8 4 4.4m0-4.4-4 4.4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="facts">
+          <div class="card fact rise" style="--i: 1">
+            <span class="fact-label">Match</span>
+            <span class="fact-value">Best of 3</span>
+            <span class="fact-note">First to two rounds wins</span>
+          </div>
+          <div class="card fact rise" style="--i: 2">
+            <span class="fact-label">Round timer</span>
+            <span class="fact-value">60 s</span>
+            <span class="fact-note">More health left wins on time up</span>
+          </div>
+          <div class="card fact rise" style="--i: 3">
+            <span class="fact-label">Showtime</span>
+            <span class="fact-value">5 s</span>
+            <span class="fact-note">To enter a finisher after a knockout</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="col-side">
+        <section class="card rise" style="--i: 1" aria-labelledby="controls-title">
+          <div class="card-head">
+            <h2 id="controls-title">Controls</h2>
+            <span class="hint">Keys light up as you press them</span>
+          </div>
+          <div class="players">
+            <div class="player p1">
+              <h3><span class="dot" aria-hidden="true"></span>Player 1</h3>
+              <div class="pad">
+                <kbd class="key up" data-code="KeyW" title="Jump">W</kbd>
+                <kbd class="key left" data-code="KeyA" title="Move left">A</kbd>
+                <kbd class="key down" data-code="KeyS" title="Crouch">S</kbd>
+                <kbd class="key right" data-code="KeyD" title="Move right">D</kbd>
+              </div>
+              <div class="actions">
+                <span class="action"><kbd class="key" data-code="KeyF">F</kbd><small>Punch</small></span>
+                <span class="action"><kbd class="key" data-code="KeyG">G</kbd><small>Kick</small></span>
+                <span class="action"><kbd class="key" data-code="KeyH">H</kbd><small>Block</small></span>
+              </div>
+            </div>
+            <div class="player p2">
+              <h3><span class="dot" aria-hidden="true"></span>Player 2</h3>
+              <div class="pad">
+                <kbd class="key up" data-code="ArrowUp" title="Jump" aria-label="Up arrow"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg></kbd>
+                <kbd class="key left" data-code="ArrowLeft" title="Move left" aria-label="Left arrow"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10h-11M9 5.5 4.5 10 9 14.5" /></svg></kbd>
+                <kbd class="key down" data-code="ArrowDown" title="Crouch" aria-label="Down arrow"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M5.5 11l4.5 4.5 4.5-4.5" /></svg></kbd>
+                <kbd class="key right" data-code="ArrowRight" title="Move right" aria-label="Right arrow"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5" /></svg></kbd>
+              </div>
+              <div class="actions">
+                <span class="action"><kbd class="key" data-code="KeyJ" data-alt="Numpad1">J</kbd><small>Punch</small></span>
+                <span class="action"><kbd class="key" data-code="KeyK" data-alt="Numpad2">K</kbd><small>Kick</small></span>
+                <span class="action"><kbd class="key" data-code="KeyL" data-alt="Numpad3">L</kbd><small>Block</small></span>
+              </div>
+            </div>
+          </div>
+          <p class="pad-legend">Up jumps, down crouches, left and right move. Player 2 can also use Numpad 1, 2, 3.</p>
+          <ul class="shortcuts">
+            <li><kbd class="key wide" data-code="Enter">Enter</kbd><span>Confirm, pause</span></li>
+            <li><kbd class="key wide" data-code="Escape">Esc</kbd><kbd class="key" data-code="KeyP">P</kbd><span>Pause, resume</span></li>
+            <li><kbd class="key" data-code="KeyR">R</kbd><span>Restart while paused</span></li>
+            <li><kbd class="key" data-code="KeyM">M</kbd><span>Sound on or off</span></li>
+          </ul>
+        </section>
+
+        <section class="card rise" style="--i: 2" aria-labelledby="moves-title">
+          <div class="card-head">
+            <h2 id="moves-title">Move list</h2>
+            <span class="hint">Forward is toward the opponent</span>
+          </div>
+          <div class="segmented tabs" id="move-tabs" role="tablist" aria-label="Fighters">
+            <span class="seg-thumb" aria-hidden="true"></span>
+          </div>
+          <div id="move-panels"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Built by Roman Baranov</span>
+      <span>Sprites drawn in code, sound synthesized in the browser</span>
+    </footer>
+    <noscript><p class="noscript">Pixel Duel needs JavaScript to run.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

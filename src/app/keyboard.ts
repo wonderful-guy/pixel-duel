@@ -33,6 +33,8 @@ export class Keyboard {
     target.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (!HANDLED.has(e.code)) return;
+      // A focused page button or link keeps its own keys, so the page stays usable from the keyboard.
+      if (e.target instanceof Element && e.target.closest('button, a')) return;
       // Stops the arrow keys and space from scrolling the page.
       e.preventDefault();
       if (e.repeat) return;
