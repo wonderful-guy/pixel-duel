@@ -140,6 +140,7 @@ canvas {
   transition: filter var(--base) var(--ease);
 }
 .bezel:fullscreen { border-radius: 0; padding: 0; }
+.bezel:fullscreen canvas { width: min(100vw, calc(100vh * 320 / 224)) !important; height: auto !important; border-radius: 0; }
 
 .toolbar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;

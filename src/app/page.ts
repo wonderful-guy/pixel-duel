@@ -194,6 +194,16 @@ export function initPage(canvas: HTMLCanvasElement, actions: PageActions): (stat
   pause.addEventListener('click', (e) => act(e, actions.togglePause));
   mute.addEventListener('click', (e) => act(e, actions.toggleMute));
 
+  // Full screen shows only the game screen. Browsers without the API hide the button.
+  const full = document.getElementById('btn-full') as HTMLButtonElement;
+  if (!bezel.requestFullscreen) full.hidden = true;
+  full.addEventListener('click', (e) =>
+    act(e, () => {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void bezel.requestFullscreen().catch(() => undefined);
+    }),
+  );
+
   bindKeycaps();
   const refreshTabs = buildMoveTabs();
 
