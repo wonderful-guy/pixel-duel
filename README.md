@@ -129,7 +129,26 @@ Open http://localhost:5173/.
 
 ## Configuration
 
-There is nothing to configure. No environment variables, no keys, no database. The only thing stored is the mute setting, in the browser's local storage.
+The default game needs no configuration. No environment variables, no keys, no database. The only thing stored is the mute setting, in the browser's local storage.
+
+### Optional phone controls
+
+To use one or two phones instead of sharing a keyboard, make a separate Controller+ build. From this folder after installing the usual build tools:
+
+```
+git clone --depth 1 --branch v0.40.4 https://github.com/controller-plus/sdk.git ../sdk
+npm run build -- --mode phones
+npm run preview
+```
+
+Open http://localhost:4173/pixel-duel/ on the computer. The build reads the SDK's `src/*.mjs` and `LICENSE.md` directly from Git commit `6576f93d770b32155411834ddc157269d927481c` in the sibling checkout. Keep `dist/sdk/` together. The SDK has its own [Integration License](https://github.com/controller-plus/sdk/blob/6576f93d770b32155411834ddc157269d927481c/LICENSE.md). No SDK install is needed. Run `npm run build` to return to the keyboard-only build. The dev server and Pages use the default game.
+
+- Choose **Connect** in Phone controls. Scan the QR on the computer, choose **Join in your browser**, press Play or Skip, then pick an open player. You can also use **Enter code** on controller.plus when a code is shown. Keep the invitation private.
+- Pick P1 for a CPU match. For **2 Players**, either side can use the keyboard or a phone. Scan again for a second phone. Use the D-pad and Choose on the title screen. Select both fighters yourself against the CPU. In two-player mode each player selects their own.
+- Keep the phone layout on Auto. Slide around the D-pad for diagonals and motions. Hold Down and Block to guard low. Start pauses and resumes. Use Up, Down and Choose for restart, fighter select and rematch.
+- A dropped phone releases its inputs and keeps its seat for up to five minutes. The match keeps running, so pause if needed. Return in the same phone tab. Use Remove to free one seat or Disconnect to end the room. The keyboard always works.
+
+Only Connect or Retry loads the local `sdk/src/relay-host.mjs` and its imports. It asks `https://controller.plus/relay/api/rooms` for a two-phone room and uses the returned WebSocket service for pairing, controller input and private control layouts. Peer links and local pad discovery are off. The game sends its title and ID, not the world or scores. The phones run the service's current web controller. It handles names, session and connection information and [usage counts](https://controller.plus/privacy). Internet access is required for phone play. Relay delay can affect timed moves.
 
 ## How it works
 
@@ -177,7 +196,7 @@ It is a static site. `npm run build` writes it to `dist/`, and `npm run preview`
 
 ## Limitations
 
-- Keyboard only. No gamepad or touch controls yet.
+- The default build is keyboard only. No physical gamepad support.
 - Many keyboards can not report more than a few keys held at once (ghosting). The two players use opposite ends of the keyboard and player 2 can use the numpad for buttons, which helps, and opposite directions held together cancel out instead of sticking. A keyboard with n-key rollover is still the real fix.
 - No online play.
 - The CPU has one difficulty level.
