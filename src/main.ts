@@ -24,6 +24,10 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 ctx.imageSmoothingEnabled = false;
 
+declare const PHONE_CONTROLS: boolean;
+let phones: ReturnType<typeof import('./app/phones').initPhones> | undefined;
+if (PHONE_CONTROLS) void import('./app/phones').then(({ initPhones }) => { phones = initPhones(canvas); });
+
 const keys = new Keyboard(window);
 const sound = new Sound();
 const stages = buildStages();
@@ -224,7 +228,10 @@ const EVENT_SOUNDS: Record<string, string> = {
 
 function update(): void {
   frame++;
-  for (const code of keys.drain()) {
+  const codes = keys.drain();
+  const mode = screen !== 'fight' ? screen : paused ? 'pause' : world?.phase === 'matchEnd' ? 'end' : 'fight';
+  const pads = phones?.(mode, vsCpu, codes);
+  for (const code of codes) {
     if (code === 'KeyM') {
       sound.toggleMute();
       continue;
@@ -243,8 +250,8 @@ function update(): void {
 
   if (screen === 'fight' && world && !paused) {
     // Against the CPU the arrow keys and J/K/L also drive player 1.
-    const in0 = vsCpu ? keys.p1() | keys.p2() : keys.p1();
-    const in1 = cpu ? cpuInput(world, 1, cpu) : keys.p2();
+    const in0 = keys.p1() | (vsCpu ? keys.p2() : 0) | (pads?.[0] ?? 0);
+    const in1 = cpu ? cpuInput(world, 1, cpu) : keys.p2() | (pads?.[1] ?? 0);
     step(world, in0, in1);
     view.tick(world);
     for (const e of world.events) {
