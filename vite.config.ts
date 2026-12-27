@@ -11,7 +11,7 @@ export default defineConfig(({ command, isPreview, mode }) => ({
     apply: 'build',
     generateBundle() {
       // Read only pinned Git objects, never a modified checkout or a moving tag.
-      const rev = '6576f93d770b32155411834ddc157269d927481c';
+      const rev = '08ad2c496161f45fec3d245393fb7943b12c342d';
       const git = (...args: string[]) => execFileSync('git', ['--no-replace-objects', '-C', '../sdk', ...args], { encoding: 'utf8' });
       const files = git('ls-tree', '-r', '--name-only', rev, 'src', 'LICENSE.md');
       for (const path of files.trim().split('\n')) {

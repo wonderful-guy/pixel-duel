@@ -136,12 +136,12 @@ The default game needs no configuration. No environment variables, no keys, no d
 To use one or two phones instead of sharing a keyboard, make a separate Controller+ build. From this folder after installing the usual build tools:
 
 ```
-git clone --depth 1 --branch v0.40.4 https://github.com/controller-plus/sdk.git ../sdk
+git clone --depth 1 --branch v0.41.6 https://github.com/controller-plus/sdk.git ../sdk
 npm run build -- --mode phones
 npm run preview
 ```
 
-Open http://localhost:4173/pixel-duel/ on the computer. The build reads the SDK's `src/*.mjs` and `LICENSE.md` directly from Git commit `6576f93d770b32155411834ddc157269d927481c` in the sibling checkout. Keep `dist/sdk/` together. The SDK has its own [Integration License](https://github.com/controller-plus/sdk/blob/6576f93d770b32155411834ddc157269d927481c/LICENSE.md). No SDK install is needed. Run `npm run build` to return to the keyboard-only build. The dev server and Pages use the default game.
+Open http://localhost:4173/pixel-duel/ on the computer. The build reads the SDK's `src/*.mjs` and `LICENSE.md` directly from Git commit `08ad2c496161f45fec3d245393fb7943b12c342d` in the sibling checkout. Keep `dist/sdk/` together. The SDK has its own [Integration License](https://github.com/controller-plus/sdk/blob/08ad2c496161f45fec3d245393fb7943b12c342d/LICENSE.md). No SDK install is needed. Run `npm run build` to return to the keyboard-only build. The dev server and Pages use the default game.
 
 - Choose **Connect** in Phone controls. Scan the QR on the computer, choose **Join in your browser**, press Play or Skip, then pick an open player. You can also use **Enter code** on controller.plus when a code is shown. Keep the invitation private.
 - Pick P1 for a CPU match. For **2 Players**, either side can use the keyboard or a phone. Scan again for a second phone. Use the D-pad and Choose on the title screen. Select both fighters yourself against the CPU. In two-player mode each player selects their own.
