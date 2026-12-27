@@ -32,6 +32,7 @@ interface Phone {
   seat: number;
   pad: PhonePad;
 }
+type PhoneInput = { playerId: string; input: { buttons: number[] }; recovered?: boolean };
 type PhoneEvent = { playerId: string; event: string; payload: { target?: string } };
 type Players = ReadonlyMap<string, Phone> & { online: boolean; close(): void };
 
@@ -106,9 +107,7 @@ export function initPhones(canvas: HTMLCanvasElement) {
       const room = await createRoom({
         game: { id: 'pixel-duel', name: 'Pixel Duel' }, maxPlayers: 2,
         relay: 'https://controller.plus', peer: false, localControllers: false,
-        fetchImpl: (path: string, init: RequestInit) => fetch(path, {
-          ...init, signal: AbortSignal.any([request.signal, init.signal!]),
-        }),
+        signal: request.signal,
       });
       if (request.signal.aborted) return room.close();
       const listeners: (() => void)[] = [];
@@ -153,9 +152,9 @@ export function initPhones(canvas: HTMLCanvasElement) {
         if (seat >= 0 && available(seat)) p.seat = seat;
         refresh?.();
       }));
-      listeners.push(room.on('input', ({ playerId, input }: { playerId: string; input: { buttons: number[] } }) => {
+      listeners.push(room.on('input', ({ playerId, input, recovered }: PhoneInput) => {
         const p = roster.get(playerId);
-        if (p?.connected && roster.online && p.seat >= 0 && !(cpu && p.seat === 1)) p.pad.push(input.buttons);
+        if (p?.connected && roster.online && p.seat >= 0 && !(cpu && p.seat === 1)) p.pad.push(input.buttons, recovered);
       }));
       listeners.push(room.on('error', () => {
         // Established sessions retry transient transport errors on their own.

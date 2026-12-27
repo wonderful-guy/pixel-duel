@@ -8,17 +8,17 @@ const CHOOSE = 256;
 const BITS = [PUNCH, KICK, BLOCK, CHOOSE, 0, 0, 0, 0, 0, START, 0, 0, UP, DOWN, LEFT, RIGHT];
 
 export class PhonePad {
-  private queue: number[] = [];
+  private queue: { bits: number; recovered: boolean }[] = [];
   private held = 0;
   private ignored = 0;
 
-  push(buttons: number[]): void {
+  push(buttons: number[], recovered = false): void {
     let bits = 0;
     BITS.forEach((bit, i) => { if (buttons[i]! > 0.5) bits |= bit; });
-    if (bits === (this.queue.at(-1) ?? this.held)) return;
+    if (bits === (this.queue.at(-1)?.bits ?? this.held)) return;
     // After a stall prefer current input over playing back a long backlog.
     if (this.queue.length >= 8) this.queue.length = 0;
-    this.queue.push(bits);
+    this.queue.push({ bits, recovered });
   }
 
   reset(): void {
@@ -28,14 +28,17 @@ export class PhonePad {
 
   changeScreen(): void {
     // A held confirmation must not punch, resume or choose again.
-    this.held = this.queue.at(-1) ?? this.held;
+    this.held = this.queue.at(-1)?.bits ?? this.held;
     this.ignored = this.held;
     this.queue.length = 0;
   }
 
   read(screen: PhoneScreen, seat: number): { bits: number; code?: string } {
-    const next = this.queue.shift() ?? this.held;
-    const press = next & ~this.held;
+    const sample = this.queue.shift();
+    const next = sample?.bits ?? this.held;
+    // After a safety release, restore movement and guard without a new menu press, jump or attack.
+    const press = sample?.recovered ? 0 : next & ~this.held;
+    if (sample?.recovered) this.ignored |= next & (UP | PUNCH | KICK);
     this.held = next;
     this.ignored &= next;
     if (screen === 'fight') return { bits: next & ~this.ignored & 127, code: press & START ? 'KeyP' : undefined };
